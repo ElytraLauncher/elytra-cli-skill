@@ -5,11 +5,13 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A Qoder CLI skill that teaches the agent to drive the
-**[elytra-cli](https://github.com/ElytraLauncher/elytra-cli)**
-Minecraft launcher: install versions, manage accounts and Java, launch the game,
-and repair / back up instances — identically on **Windows, Linux and macOS**.
-The skill wraps the real binary; it does not replace it.
+An [Agent Skill](https://agentskills.io) that teaches AI coding agents to drive the
+**[elytra-cli](https://github.com/ElytraLauncher/elytra-cli)** Minecraft launcher:
+install versions, manage accounts and Java, launch the game, and repair / back up
+instances — identically on **Windows, Linux and macOS**. It follows the open
+`SKILL.md` standard, so it works with Claude Code, Cursor, Codex, OpenCode and
+[75+ other agents](https://github.com/vercel-labs/skills). The skill wraps the real
+binary; it does not replace it.
 
 ## What it does
 
@@ -52,48 +54,64 @@ It encodes the non-obvious parts so the agent gets them right the first time:
 > `cargo install --git https://github.com/ElytraLauncher/elytra-cli.git`, or
 > `nix run github:ElytraLauncher/elytra-cli`. A Java runtime is required to play.
 
-Clone this repo, then copy the **`elytra-cli/` skill folder** (not the repo root)
-into your Qoder CLI skills directory. The folder name must stay `elytra-cli` so
-it matches the skill's `name`.
+### Option A — one command (recommended)
+
+With Node.js 22.20 or later, use the open [skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add ElytraLauncher/elytra-cli-skill
+```
+
+It detects your installed coding agents and lets you choose where to install.
+Handy variants:
+
+```sh
+npx skills add ElytraLauncher/elytra-cli-skill -g                          # across all projects
+npx skills add ElytraLauncher/elytra-cli-skill --skill elytra-cli -a claude-code -y   # non-interactive
+npx skills list      # what is installed
+npx skills update    # update installed skills
+npx skills remove    # remove installed skills
+```
+
+### Option B — manual (any agent)
+
+Clone the repo, then copy or symlink the **`skills/elytra-cli/`** folder into your
+agent's skills directory. Keep the folder named `elytra-cli` so it matches the
+skill's `name`.
 
 ```sh
 git clone https://github.com/ElytraLauncher/elytra-cli-skill.git
 cd elytra-cli-skill
 ```
 
-### Option A — user level (available in every project)
+Claude Code locations are shown below; for another agent use its own skills
+directory (Option A fills it in automatically).
+
+| Scope | Path | Loads in |
+| --- | --- | --- |
+| Personal | `~/.claude/skills/elytra-cli` | all your projects |
+| Project | `.claude/skills/elytra-cli` | this repository (commit it to share) |
 
 ```sh
-mkdir -p ~/.qoder/skills
-cp -r elytra-cli ~/.qoder/skills/elytra-cli
-```
+# personal — copy
+mkdir -p ~/.claude/skills
+cp -r skills/elytra-cli ~/.claude/skills/elytra-cli
 
-Prefer a symlink so `git pull` keeps it up to date:
+# personal — symlink instead, so `git pull` keeps it current
+ln -s "$(pwd)/skills/elytra-cli" ~/.claude/skills/elytra-cli
 
-```sh
-mkdir -p ~/.qoder/skills
-ln -s "$(pwd)/elytra-cli" ~/.qoder/skills/elytra-cli
-```
-
-### Option B — project level (this repository only)
-
-```sh
-mkdir -p /path/to/your/project/.qoder/skills
-cp -r elytra-cli /path/to/your/project/.qoder/skills/elytra-cli
+# project
+mkdir -p .claude/skills
+cp -r skills/elytra-cli .claude/skills/elytra-cli
 ```
 
 ### Activate and verify
 
-In Qoder CLI:
-
-```
-/skills reload      # or restart the session
-/skills list        # confirm "elytra-cli" is listed
-/elytra-cli         # invoke it explicitly
-```
-
-Or just ask in natural language (*"install Minecraft 1.21.4 and launch it"*) —
-the `description` triggers the skill automatically.
+Most agents discover skills automatically. Invoke `/elytra-cli`, or just ask in
+natural language (*"install Minecraft 1.21.4 and launch it"*) — the `description`
+triggers the skill. To confirm it loaded, list skills (e.g. `/skills` in Claude
+Code, or `npx skills list`). If a newly added skill does not appear, reload skills
+(e.g. `/reload-skills`) or restart the session.
 
 ## Repository layout
 
@@ -102,22 +120,25 @@ elytra-cli-skill/
 ├── README.md            # this file (English)
 ├── README.zh-CN.md      # 简体中文
 ├── LICENSE              # GPL-3.0-only
-└── elytra-cli/          # the skill (folder name == skill name)
-    ├── SKILL.md
-    ├── references/
-    │   ├── commands.md
-    │   └── troubleshooting.md
-    └── scripts/
-        └── launch-headless.sh
+└── skills/
+    └── elytra-cli/      # the skill (folder name == skill name)
+        ├── SKILL.md
+        ├── references/
+        │   ├── commands.md
+        │   └── troubleshooting.md
+        └── scripts/
+            └── launch-headless.sh
 ```
 
 ## Requirements
 
-- Qoder CLI with skills support.
+- An AI coding agent that supports the [Agent Skills](https://agentskills.io)
+  (`SKILL.md`) standard.
 - `elytra-cli` on `PATH` (the skill calls the real binary).
 - A Java runtime to play (JDK 8/17/21/25 depending on the Minecraft version).
 - For headless Linux launches: `xvfb-run` (Xvfb) — the wrapper supplies software
   GL and null audio automatically.
+- For `npx skills`: Node.js 22.20+.
 
 ## License
 

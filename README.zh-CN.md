@@ -5,10 +5,12 @@
 
 [English](README.md) | **简体中文**
 
-一个 Qoder CLI 技能（skill），让智能体学会驱动
+一个 [Agent Skill](https://agentskills.io)（智能体技能），让 AI 编程智能体学会驱动
 **[elytra-cli](https://github.com/ElytraLauncher/elytra-cli)** 我的世界启动器：
 安装版本、管理账号与 Java、启动游戏、修复 / 备份实例——在
-**Windows、Linux、macOS** 上命令完全一致。技能封装的是真实二进制，而非取代它。
+**Windows、Linux、macOS** 上命令完全一致。它遵循开放的 `SKILL.md` 标准，
+因此可用于 Claude Code、Cursor、Codex、OpenCode 等
+[75+ 种智能体](https://github.com/vercel-labs/skills)。技能封装的是真实二进制，而非取代它。
 
 ## 用处
 
@@ -48,47 +50,60 @@
 > `cargo install --git https://github.com/ElytraLauncher/elytra-cli.git`，或
 > `nix run github:ElytraLauncher/elytra-cli`。游玩还需要 Java 运行时。
 
-克隆本仓库，然后把 **`elytra-cli/` 技能文件夹**（不是仓库根目录）复制到
-Qoder CLI 的技能目录。文件夹名必须保持 `elytra-cli`，以与技能的 `name` 一致。
+### 方式 A — 一条命令（推荐）
+
+需要 Node.js 22.20 或更高版本，使用开放的 [skills CLI](https://github.com/vercel-labs/skills)：
+
+```sh
+npx skills add ElytraLauncher/elytra-cli-skill
+```
+
+它会检测本机已安装的编程智能体，并让你选择安装到哪个。常用变体：
+
+```sh
+npx skills add ElytraLauncher/elytra-cli-skill -g                          # 所有项目可用
+npx skills add ElytraLauncher/elytra-cli-skill --skill elytra-cli -a claude-code -y   # 非交互
+npx skills list      # 已安装的技能
+npx skills update    # 更新技能
+npx skills remove    # 移除技能
+```
+
+### 方式 B — 手动（任意智能体）
+
+克隆仓库，然后把 **`skills/elytra-cli/`** 文件夹复制或软链到你的智能体的技能目录。
+文件夹名须保持 `elytra-cli`，以与技能的 `name` 一致。
 
 ```sh
 git clone https://github.com/ElytraLauncher/elytra-cli-skill.git
 cd elytra-cli-skill
 ```
 
-### 方式 A — 用户级（所有项目可用）
+下面以 Claude Code 的目录为例；其他智能体请用它自己的技能目录（方式 A 会自动填好）。
+
+| 范围 | 路径 | 生效范围 |
+| --- | --- | --- |
+| 个人 | `~/.claude/skills/elytra-cli` | 你的所有项目 |
+| 项目 | `.claude/skills/elytra-cli` | 当前仓库（提交即可共享） |
 
 ```sh
-mkdir -p ~/.qoder/skills
-cp -r elytra-cli ~/.qoder/skills/elytra-cli
-```
+# 个人 — 复制
+mkdir -p ~/.claude/skills
+cp -r skills/elytra-cli ~/.claude/skills/elytra-cli
 
-推荐用软链接，这样 `git pull` 即可保持更新：
+# 个人 — 改用软链接，这样 git pull 即可保持更新
+ln -s "$(pwd)/skills/elytra-cli" ~/.claude/skills/elytra-cli
 
-```sh
-mkdir -p ~/.qoder/skills
-ln -s "$(pwd)/elytra-cli" ~/.qoder/skills/elytra-cli
-```
-
-### 方式 B — 项目级（仅当前仓库）
-
-```sh
-mkdir -p /path/to/your/project/.qoder/skills
-cp -r elytra-cli /path/to/your/project/.qoder/skills/elytra-cli
+# 项目
+mkdir -p .claude/skills
+cp -r skills/elytra-cli .claude/skills/elytra-cli
 ```
 
 ### 启用与验证
 
-在 Qoder CLI 中：
-
-```
-/skills reload      # 或重启会话
-/skills list        # 确认列表里有 "elytra-cli"
-/elytra-cli         # 显式调用
-```
-
-也可以直接用自然语言提问（*“安装 Minecraft 1.21.4 并启动”*）——
-`description` 会自动触发该技能。
+多数智能体会自动发现技能。直接调用 `/elytra-cli`，或用自然语言提问
+（*“安装 Minecraft 1.21.4 并启动”*）——`description` 会自动触发该技能。
+要确认已加载，可列出技能（如 Claude Code 的 `/skills`，或 `npx skills list`）。
+若新加的技能没出现，重新加载技能（如 `/reload-skills`）或重启会话。
 
 ## 仓库结构
 
@@ -97,21 +112,23 @@ elytra-cli-skill/
 ├── README.md            # 英文
 ├── README.zh-CN.md      # 本文件（简体中文）
 ├── LICENSE              # GPL-3.0-only
-└── elytra-cli/          # 技能本体（文件夹名 == 技能名）
-    ├── SKILL.md
-    ├── references/
-    │   ├── commands.md
-    │   └── troubleshooting.md
-    └── scripts/
-        └── launch-headless.sh
+└── skills/
+    └── elytra-cli/      # 技能本体（文件夹名 == 技能名）
+        ├── SKILL.md
+        ├── references/
+        │   ├── commands.md
+        │   └── troubleshooting.md
+        └── scripts/
+            └── launch-headless.sh
 ```
 
 ## 环境要求
 
-- 支持 skills 的 Qoder CLI。
+- 支持 [Agent Skills](https://agentskills.io)（`SKILL.md`）标准的 AI 编程智能体。
 - `PATH` 上有 `elytra-cli`（技能调用真实二进制）。
 - 游玩所需的 Java 运行时（依 Minecraft 版本而定：JDK 8/17/21/25）。
 - Linux 无头启动需要 `xvfb-run`（Xvfb）——包装脚本会自动提供软件 GL 与空音频。
+- 使用 `npx skills` 需要 Node.js 22.20+。
 
 ## 许可证
 
